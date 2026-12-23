@@ -1,54 +1,132 @@
-# Remote Android Control - ReAdCon
+```markdown
+# Remote Android Control (ReAdCon)
 
-A Linux-based tool for controlling Android devices remotely using ADB and scrcpy-server.
+ReAdCon is a Linux Python program for connecting to an Android device over USB,
+switching ADB to wireless TCP/IP mode, and opening a `scrcpy` window. It also
+listens for mouse and keyboard input to send taps and selected key presses to
+the connected device.
+
+## How it works
+
+1. **Connect new device** looks for a USB-connected Android device using ADB.
+   It switches that device to TCP/IP mode on port `5555`, reads its Wi-Fi IP
+   address, connects over Wi-Fi, and saves the device details in
+   `~/.config/readcon/devices.txt`.
+2. **Connect old device** lists saved entries, reconnects to the selected
+   device at port `5555`, and starts the control session.
+3. A control session starts `scrcpy` and listens for mouse and keyboard events.
+   The `=` key sends volume up, `-` sends volume down, and `F6` sends the
+   Android power key event. Mouse clicks are scaled using the configured
+   1080x1920 device and 540x960 window dimensions.
+
+The program uses Android Debug Bridge (ADB) for device commands and `scrcpy`
+for screen mirroring. `scrcpy` manages its Android-side server; a separate
+`scrcpy-server` download is not required.
 
 ## Requirements
-- Linux operating system
-- ADB (Android Debug Bridge)
-- scrcpy-server (screen mirroring tool)
-- Python 3.x
-- pynput library (`pip install pynput`)
 
-## Installation
-1. Install ADB:
+- Linux with a graphical desktop session
+- Python 3 and `pip`
+- ADB (`adb`)
+- scrcpy (`scrcpy`)
+- A USB cable for first-time setup, and a Wi-Fi network shared by the computer
+  and Android device
+- Python package listed in [`requirements.txt`](requirements.txt)
+
+## Installation (Ubuntu/Debian)
+
+Install the system tools and Python virtual-environment support:
+
 ```bash
 sudo apt update
-sudo apt install adb
+sudo apt install adb scrcpy python3 python3-pip python3-venv
 ```
 
-2. Download and install scrcpy-server:
-# Download scrcpy-server from official GitHub repository
-wget https://github.com/Genymobile/scrcpy/releases/download/v1.24/scrcpy-server-v1.24
+Clone the repository and enter its directory:
 
 ```bash
-# Make the server executable
-chmod +x scrcpy-server-v1.24
-
-# Move the server to a directory in your PATH (e.g., /usr/local/bin/)
-sudo mv scrcpy-server-v1.24 /usr/local/bin/scrcpy-server
+git clone https://github.com/Solace303/Remote-Android-Control-ReAdCon-.git
+cd Remote-Android-Control-ReAdCon-
 ```
-## Usage
-1. Run the script:
+
+Create and activate a virtual environment, then install the Python dependency:
+
 ```bash
-python ReAdCon.py
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-3. Select an option:
-    - 1: Connect new device
-    - 2: Connect old device
-    - 3: Exit Program
+`requirements.txt` contains the third-party Python modules imported by the
+project. Modules from Python's standard library do not need to be installed
+with pip.
 
-## Features
-- Connect to Android devices via USB or Wi-Fi
-- Mirror device screen using scrcpy-server
-- Control device using mouse and keyboard
-- Save device connections for future use
+## Prepare an Android device
 
-## Controls
-- `=` : Volume up
-- `-` : Volume down
-- `F6` : Power button
+1. Enable **Developer options** and **USB debugging** on the Android device.
+2. Connect it to the computer using USB and accept the debugging authorization
+   prompt on the device.
+3. Confirm ADB can see it:
 
-## Notes
-- Make sure USB debugging is enabled on your Android device
-- Ensure scrcpy-server is installed and configured properly
+   ```bash
+   adb devices
+   ```
+
+   The device should appear with the state `device`, not `unauthorized`.
+4. Ensure the device and computer are connected to the same Wi-Fi network.
+
+## Run
+
+From the repository directory, with the virtual environment active:
+
+```bash
+python Readcon6.py
+```
+
+Select `1` to connect a USB device for the first time, `2` to reconnect a
+previously saved device, or `3` to exit. Keep the graphical desktop session
+available so the `scrcpy` window can open. To leave a control session, press
+Ctrl+C in the terminal running the program.
+
+## Saved device data
+
+The program creates `~/.config/readcon/devices.txt` when a device is saved.
+Each line contains the device name, IP address, and IMEI separated by `|`.
+This file is local runtime data and is not required to launch the program; it
+is created by option `1` and read by option `2`.
+
+## Troubleshooting
+
+- **`adb` or `scrcpy` not found:** install the system packages above and verify
+  `adb version` and `scrcpy --version` work in the terminal.
+- **No USB device detected:** check the cable, enable USB debugging, accept the
+  authorization prompt, and confirm the device appears in `adb devices`.
+- **Wireless reconnect fails:** option `1` must first switch the phone to ADB
+  TCP/IP mode. Check that the phone is still on the same Wi-Fi network and
+  that the network allows devices to communicate with each other.
+- **`scrcpy` cannot open a window:** run the program from a logged-in graphical
+  desktop session, not a headless shell.
+- **Python cannot import `pynput`:** activate `.venv` and run
+  `python -m pip install -r requirements.txt` again.
+
+## Notes and limitations
+
+- The program currently assumes an Android display size of 1080x1920 and a
+  scrcpy window size of 540x960. If the device or window dimensions differ,
+  tap coordinates may not line up.
+- Mouse and keyboard listeners are global while a control session is running.
+  Mouse coordinates are currently treated as if the scrcpy window starts at
+  the desktop's top-left corner, and clicks are not restricted to that window.
+  Use the program in a trusted desktop session and be aware of this coordinate
+  mapping limitation.
+- Android may restrict access to the IMEI. Saving the device does not depend on
+  IMEI access; unavailable values are recorded as `UNKNOWN`.
+- Wireless ADB on port `5555` should only be used on a trusted network.
+```
+
+Also create `requirements.txt` with this line:
+
+```text
+pynput>=1.7.6
+```
