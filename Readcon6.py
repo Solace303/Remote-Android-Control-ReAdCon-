@@ -10,7 +10,9 @@ DEVICE_WIDTH = 1080
 DEVICE_HEIGHT = 1920
 WINDOW_WIDTH = 540
 WINDOW_HEIGHT = 960
-DEVICE_FILE = "/home/solace/Bot/Remote_Android_Control/devices.txt"
+DEVICE_FILE = os.path.join(
+    os.path.expanduser("~"), ".config", "readcon", "devices.txt"
+)
 ADB_PORT = 5555
 # ---------------------------------------
 
@@ -48,16 +50,13 @@ def get_imei(device):
 
 def save_device(name, ip, imei):
     entry = f"{name}|{ip}|{imei}"
+    os.makedirs(os.path.dirname(DEVICE_FILE), exist_ok=True)
 
-    if not os.path.exists(DEVICE_FILE):
-        open(DEVICE_FILE, "w").close()
-
-    with open(DEVICE_FILE, "r") as f:
+    with open(DEVICE_FILE, "a+") as f:
+        f.seek(0)
         if entry in f.read():
             print("⚠️  already saved device")
             return False
-
-    with open(DEVICE_FILE, "a") as f:
         f.write(entry + "\n")
 
     print("✅ Device saved")
@@ -85,11 +84,11 @@ def start_scrcpy(device):
 
 
 # ---------- INPUT CONTROL ----------
-def on_click(x, y, button, pressed):
+def on_click(x, y, button, pressed, device):
     if pressed:
         dx = int(x * (DEVICE_WIDTH / WINDOW_WIDTH))
         dy = int(y * (DEVICE_HEIGHT / WINDOW_HEIGHT))
-        subprocess.run(f"adb shell input tap {dx} {dy}", shell=True)
+        subprocess.run(f"adb -s {device} shell input tap {dx} {dy}", shell=True)
 
 
 def on_press(key, device):
@@ -150,7 +149,11 @@ def launch(device):
     scrcpy_thread = threading.Thread(target=start_scrcpy, args=(device,))
     scrcpy_thread.start()
 
-    mouse_listener = mouse.Listener(on_click=on_click)
+    mouse_listener = mouse.Listener(
+        on_click=lambda x, y, button, pressed: on_click(
+            x, y, button, pressed, device
+        )
+    )
     keyboard_listener = keyboard.Listener(
         on_press=lambda key: on_press(key, device)
     )
@@ -161,6 +164,7 @@ def launch(device):
     mouse_listener.join()
     keyboard_listener.join()
     
+
 def exit_program():
     print("Exiting...")
     os._exit(0)
