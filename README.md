@@ -44,7 +44,7 @@ sudo apt install adb scrcpy python3 python3-pip python3-venv
 
 Clone the repository and enter its directory:
 
-```bash
+   ```bash
 git clone https://github.com/Solace303/Remote-Android-Control-ReAdCon-.git
 cd Remote-Android-Control-ReAdCon-
 ```
