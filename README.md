@@ -1,4 +1,3 @@
-```markdown
 # Remote Android Control (ReAdCon)
 
 ReAdCon is a Linux Python program for connecting to an Android device over USB,
@@ -170,7 +169,5 @@ Also create `requirements.txt` with this line:
 
 ```text
 pynput>=1.7.6
-```
-
 ```
 
