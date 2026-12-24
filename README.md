@@ -35,16 +35,11 @@ for screen mirroring. `scrcpy` manages its Android-side server; a separate
 
 ## Installation (Ubuntu/Debian)
 
-Install the system tools and Python virtual-environment support:
+Install the system tools and Python virtual-environment support: and Clone the repository then enter its directory:
 
 ```bash
 sudo apt update
 sudo apt install adb scrcpy python3 python3-pip python3-venv
-```
-
-Clone the repository and enter its directory:
-
-   ```bash
 git clone https://github.com/Solace303/Remote-Android-Control-ReAdCon-.git
 cd Remote-Android-Control-ReAdCon-
 ```
@@ -96,6 +91,52 @@ Each line contains the device name, IP address, and IMEI separated by `|`.
 This file is local runtime data and is not required to launch the program; it
 is created by option `1` and read by option `2`.
 
+
+
+## Installation on Windows
+
+1. Install Python 3 from [python.org](https://www.python.org/downloads/windows/).
+   Enable **Add Python to PATH** during installation.
+2. Download [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools)
+   and extract the folder containing `adb.exe`.
+3. Download a Windows release of
+   [scrcpy](https://github.com/Genymobile/scrcpy/releases) and extract it.
+4. Add the folders containing `adb.exe` and `scrcpy.exe` to your Windows
+   `PATH`, then open a new PowerShell window.
+5. Connect the Android device by USB. Install its USB driver if Windows does
+   not recognize it. Enable USB debugging and accept the debugging prompt.
+
+Check that Windows can find both tools:
+
+```powershell
+adb version
+scrcpy --version
+adb devices
+```
+
+From the repository folder, create the Python environment and install the
+project dependency:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Run the program:
+
+```powershell
+.\.venv\Scripts\python.exe .\Readcon6.py
+```
+
+If `adb` or `scrcpy` is not recognized, check that its containing folder is
+in `PATH`, then open a new PowerShell window. When connecting on a different
+Wi-Fi network, connect the phone over USB and choose option `1` again to read
+its current IP address.
+
+
+`requirements.txt` does not need a Windows-specific change; the existing `pynput` dependency is cross-platform.
+
+
 ## Troubleshooting
 
 - **`adb` or `scrcpy` not found:** install the system packages above and verify
@@ -123,10 +164,13 @@ is created by option `1` and read by option `2`.
 - Android may restrict access to the IMEI. Saving the device does not depend on
   IMEI access; unavailable values are recorded as `UNKNOWN`.
 - Wireless ADB on port `5555` should only be used on a trusted network.
-```
+
 
 Also create `requirements.txt` with this line:
 
 ```text
 pynput>=1.7.6
 ```
+
+```
+
