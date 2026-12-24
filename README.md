@@ -165,9 +165,3 @@ its current IP address.
 - Wireless ADB on port `5555` should only be used on a trusted network.
 
 
-Also create `requirements.txt` with this line:
-
-```text
-pynput>=1.7.6
-```
-
